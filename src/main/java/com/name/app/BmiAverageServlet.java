@@ -1,5 +1,7 @@
 package com.name.app;
 
+import com.name.app.db.DatabaseManager;
+
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
@@ -11,8 +13,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-
-import com.name.app.db.DatabaseManager;
 
 @WebServlet("/bmi-average")
 public class BmiAverageServlet extends HttpServlet {
@@ -29,19 +29,22 @@ public class BmiAverageServlet extends HttpServlet {
         response.setContentType("text/html;charset=UTF-8");
         PrintWriter out = response.getWriter();
 
+        int count = 0;
         double avgBmi = 0.0;
-        String sql = "SELECT AVG(bmi_value) AS average_bmi FROM bmi_results";
+        String dbError = null;
+        String sql = "SELECT COUNT(*) AS cnt, AVG(bmi_value) AS average_bmi FROM bmi_results";
 
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql);
              ResultSet rs = pstmt.executeQuery()) {
 
             if (rs.next()) {
+                count = rs.getInt("cnt");
                 avgBmi = rs.getDouble("average_bmi");
             }
-
         } catch (SQLException e) {
             e.printStackTrace();
+            dbError = "שגיאה בגישה למסד הנתונים בעת חישוב ממוצע ה-BMI.";
         }
 
         out.println("<!DOCTYPE html>");
@@ -54,12 +57,12 @@ public class BmiAverageServlet extends HttpServlet {
         out.println("    h1 { color: blue; font-size: 32px; }");
         out.println("    .calculator-img { width: 70px; height: auto; margin-bottom: 10px; }");
         out.println("    .result-box { margin: 20px auto; padding: 15px; border: 1px solid #ccc; width: 300px; background-color: white; border-radius: 6px; }");
+        out.println("    .error { color: red; font-weight: bold; }");
         out.println("    a { background-color: #007bff; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-family: Arial; font-size: 14px; display: inline-block; margin: 5px; }");
         out.println("    a:hover { background-color: #0056b3; }");
         out.println("  </style>");
         out.println("</head>");
         out.println("<body>");
-
         out.println("    <img src='https://cdn.supercoloring.com/coloring/2078557/calculator-coloring-page-sm.webp' alt='מחשבון' class='calculator-img'>");
         out.println("    <div style='margin-bottom: 20px;'>");
         out.println("      <a href='bmi'>מחשבון BMI</a>");
@@ -68,7 +71,13 @@ public class BmiAverageServlet extends HttpServlet {
         out.println("    </div>");
         out.println("    <h1>ממוצע ה-BMI במערכת</h1>");
         out.println("    <div class='result-box'>");
-        out.println("      <p style=\"white-space: nowrap;\">ממוצע ה-BMI של כלל המשתמשים הוא: <strong>" + String.format("%.2f", avgBmi) + "</strong></p>");
+        if (dbError != null) {
+            out.println("      <p class='error'>" + dbError + "</p>");
+        } else if (count == 0) {
+            out.println("      <p>אין עדיין נתוני BMI במערכת.</p>");
+        } else {
+            out.println("      <p style=\"white-space: nowrap;\">ממוצע ה-BMI של כלל המשתמשים הוא: <strong>" + String.format("%.2f", avgBmi) + "</strong></p>");
+        }
         out.println("    </div>");
         out.println("</body></html>");
     }
