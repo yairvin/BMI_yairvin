@@ -1,26 +1,22 @@
 # BMI Web Application
 
-A Maven-based Java Servlet web application (Tomcat 9 / `javax.servlet`) for user registration, login, BMI calculation, and viewing BMI and weight averages, backed by an embedded H2 file database.
-
----
+Java Servlet web application (Maven, Tomcat 9 / `javax.servlet`) for registration, login, BMI calculation, and viewing user-scoped BMI and weight averages, backed by an embedded H2 file database[cite: 15].
 
 ## Requirements
 
 - Java 8+
 - Maven
-- Tomcat 9 (deploy the built WAR to `webapps/`, or run from your IDE)
-
----
+- Tomcat 9 (or run via SmartTomcat in IntelliJ IDEA)[cite: 15]
 
 ## Project Layout
 
 ```text
 src/main/java/com/name/app/
-├── AppInitListener.java          → startup listener; creates H2 tables and seeds initial BMI rows
-├── BmiCalculatorServlet.java     → GET /bmi (calculates BMI, classifies category, saves to DB)
-├── BmiAverageServlet.java        → GET /bmi-average (average BMI across saved records)
-├── WeightAverageServlet.java     → GET /weight-average (average weight across saved records)
-├── LoginServlet.java             → GET/POST /login (authenticates against users, sets session)
-├── RegisterServlet.java          → GET/POST /register (inserts new user into users)
+├── AppInitListener.java          → creates users and bmi_results tables (with username) on startup
+├── BmiCalculatorServlet.java     → GET /bmi (calculates BMI, classifies category, saves for current user)
+├── BmiAverageServlet.java        → GET /bmi-average (average BMI for current user)
+├── WeightAverageServlet.java     → GET /weight-average (average weight for current user)
+├── LoginServlet.java             → GET/POST /login (authenticates user and stores username in session)
+├── RegisterServlet.java          → GET/POST /register (creates new user in users table)
 └── db/
-    └── DatabaseManager.java      → opens H2 connections (jdbc:h2:~/myapp-db/data;AUTO_SERVER=TRUE)
+    └── DatabaseManager.java      → H2 connection (jdbc:h2:~/myapp-db/data;AUTO_SERVER=TRUE)
