@@ -32,17 +32,22 @@ public class WeightAverageServlet extends HttpServlet {
         int count = 0;
         double avgWeight = 0.0;
         String dbError = null;
-        String sql = "SELECT COUNT(*) AS cnt, AVG(weight) AS average_weight FROM bmi_results";
+        String username = (String) session.getAttribute("user");
+        String sql = "SELECT COUNT(*) AS cnt, AVG(weight) AS average_weight FROM bmi_results WHERE username = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql);
-             ResultSet rs = pstmt.executeQuery()) {
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            if (rs.next()) {
-                count = rs.getInt("cnt");
-                avgWeight = rs.getDouble("average_weight");
+            pstmt.setString(1, username);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    count = rs.getInt("cnt");
+                    avgWeight = rs.getDouble("average_weight");
+                }
             }
-        } catch (SQLException e) {
+
+
+    } catch (SQLException e) {
             e.printStackTrace();
             dbError = "שגיאה בגישה למסד הנתונים בעת חישוב ממוצע המשקל.";
         }
@@ -69,14 +74,14 @@ public class WeightAverageServlet extends HttpServlet {
         out.println("      <a href='weight-average'>ממוצע משקל</a>");
         out.println("      <a href='bmi-average'>ממוצע BMI</a>");
         out.println("    </div>");
-        out.println("    <h1>ממוצע המשקל במערכת</h1>");
+        out.println("    <h1>ממוצע המשקל שלך</h1>");
         out.println("    <div class='result-box'>");
         if (dbError != null) {
             out.println("      <p class='error'>" + dbError + "</p>");
         } else if (count == 0) {
             out.println("      <p>אין עדיין נתוני משקל במערכת.</p>");
         } else {
-            out.println("      <p style=\"text-align: center;\">ממוצע המשקל במערכת: <strong>" + String.format("%.2f", avgWeight) + "&nbsp;ק\"ג</strong></p>");
+            out.println("      <p style=\"text-align: center;\">ממוצע המשקל שלך: <strong>" + String.format("%.2f", avgWeight) + "&nbsp;ק\"ג</strong></p>");
         }
         out.println("    </div>");
         out.println("</body></html>");

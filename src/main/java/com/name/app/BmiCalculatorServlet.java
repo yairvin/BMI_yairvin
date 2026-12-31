@@ -10,6 +10,7 @@ import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+
 import com.name.app.db.DatabaseManager;
 
 @WebServlet("/bmi")
@@ -91,18 +92,19 @@ public class BmiCalculatorServlet extends HttpServlet {
                     } else {
                         category = "השמנה";
                     }
-                    String sql = "INSERT INTO bmi_results (weight, height, bmi_value, category) VALUES (?, ?, ?, ?)";
+                    String username = (String) session.getAttribute("user");
+                    String sql = "INSERT INTO bmi_results (username, weight, height, bmi_value, category) VALUES (?, ?, ?, ?, ?)";
 
                     try (Connection conn = DatabaseManager.getConnection();
                          PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-                        pstmt.setDouble(1, weight);
-                        pstmt.setDouble(2, heightCm);
-                        pstmt.setDouble(3, bmi);
-                        pstmt.setString(4, category);
+                        pstmt.setString(1, username);
+                        pstmt.setDouble(2, weight);
+                        pstmt.setDouble(3, heightCm);
+                        pstmt.setDouble(4, bmi);
+                        pstmt.setString(5, category);
 
                         pstmt.executeUpdate();
-
                     } catch (SQLException e) {
                         e.printStackTrace();
                     }

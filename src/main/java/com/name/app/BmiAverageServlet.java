@@ -32,17 +32,22 @@ public class BmiAverageServlet extends HttpServlet {
         int count = 0;
         double avgBmi = 0.0;
         String dbError = null;
-        String sql = "SELECT COUNT(*) AS cnt, AVG(bmi_value) AS average_bmi FROM bmi_results";
+        String username = (String) session.getAttribute("user");
+        String sql = "SELECT COUNT(*) AS cnt, AVG(bmi_value) AS average_bmi FROM bmi_results WHERE username = ?";
 
         try (Connection conn = DatabaseManager.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql);
-             ResultSet rs = pstmt.executeQuery()) {
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            if (rs.next()) {
-                count = rs.getInt("cnt");
-                avgBmi = rs.getDouble("average_bmi");
+            pstmt.setString(1, username);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    count = rs.getInt("cnt");
+                    avgBmi = rs.getDouble("average_bmi");
+                }
             }
-        } catch (SQLException e) {
+
+
+    } catch (SQLException e) {
             e.printStackTrace();
             dbError = "שגיאה בגישה למסד הנתונים בעת חישוב ממוצע ה-BMI.";
         }
@@ -69,14 +74,14 @@ public class BmiAverageServlet extends HttpServlet {
         out.println("      <a href='weight-average'>ממוצע משקל</a>");
         out.println("      <a href='bmi-average'>ממוצע BMI</a>");
         out.println("    </div>");
-        out.println("    <h1>ממוצע ה-BMI במערכת</h1>");
+        out.println("    <h1>ממוצע ה-BMI שלך</h1>");
         out.println("    <div class='result-box'>");
         if (dbError != null) {
             out.println("      <p class='error'>" + dbError + "</p>");
         } else if (count == 0) {
             out.println("      <p>אין עדיין נתוני BMI במערכת.</p>");
         } else {
-            out.println("      <p style=\"white-space: nowrap;\">ממוצע ה-BMI של כלל המשתמשים הוא: <strong>" + String.format("%.2f", avgBmi) + "</strong></p>");
+            out.println("      <p style=\"white-space: nowrap;\">ממוצע ה-BMI שלך הוא: <strong>" + String.format("%.2f", avgBmi) + "</strong></p>");
         }
         out.println("    </div>");
         out.println("</body></html>");
